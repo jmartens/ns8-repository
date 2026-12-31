@@ -1,45 +1,128 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>danb35 NS8 modules</title>
-<style>
-  :root { color-scheme: light dark; --fg: #1b1b1b; --bg: #fff; --muted: #555; --code: #f2f2f2; }
-  @media (prefers-color-scheme: dark) { :root { --fg: #e8e8e8; --bg: #161616; --muted: #aaa; --code: #262626; } }
-  body { font: 16px/1.5 system-ui, sans-serif; color: var(--fg); background: var(--bg); max-width: 44rem; margin: 2rem auto; padding: 0 16px; }
-  code { background: var(--code); padding: .1em .3em; border-radius: 3px; overflow-wrap: anywhere; }
-  .muted { color: var(--muted); }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>jmartens NS8 Modules</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      max-width: 800px;
+      margin: 2.5rem auto;
+      padding: 0 1.25rem;
+      color: #1f2328;
+      background: #ffffff;
+    }
+    h1 {
+      border-bottom: 1px solid #d0d7de;
+      padding-bottom: 0.4rem;
+    }
+    pre {
+      background: #f6f8fa;
+      border: 1px solid #d0d7de;
+      border-radius: 6px;
+      padding: 0.85rem 1rem;
+      overflow-x: auto;
+      font-size: 0.95rem;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    ul {
+      padding-left: 1.4rem;
+    }
+    li {
+      margin-bottom: 0.75rem;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      background: #ddf4ff;
+      color: #0969da;
+      vertical-align: middle;
+      margin-left: 0.35rem;
+    }
+    .badge-testing {
+      background: #fff8c5;
+      color: #9a6700;
+    }
+    footer {
+      margin-top: 2.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid #d0d7de;
+      font-size: 0.875rem;
+      color: #656d76;
+    }
+    a {
+      color: #0969da;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
 </head>
 <body>
-<h1>danb35 NS8 modules</h1>
-<p>A NethServer 8 software repository. To use it, open the cluster admin UI,
-go to <b>Settings &rarr; Software repositories &rarr; Add repository</b>, and enter:</p>
-<p><code id="url">https://danb35.github.io/ns8-repomd/</code></p>
-<ul id="modules"><li class="muted">Loading module list&hellip;</li></ul>
-<p><b><a href="https://github.com/danb35/ns8-dnshelper">dnshelper</a>,
-<a href="https://github.com/danb35/ns8-automx">automx</a> and
-<a href="https://github.com/danb35/ns8-powerdns">powerdns</a> have moved to
-<a href="https://github.com/NethServer/ns8-nethforge">NethForge</a></b> and are no longer listed here.
-Every NS8 cluster already has the NethForge repository, disabled by default: go to
-<b>Settings &rarr; Software repositories</b> and enable <code>nethforge</code>. An installed dnshelper,
-automx or powerdns keeps running and needs no reinstall; it is offered updates again once NethForge is enabled.</p>
-<p class="muted">Source: <a href="https://github.com/danb35/ns8-repomd">github.com/danb35/ns8-repomd</a></p>
-<script>
-  document.getElementById('url').textContent = new URL('.', location.href).href;
-  // Pages lets browsers cache files for 10 minutes; revalidate so a new
-  // release shows as soon as it is published.
-  fetch('repodata.json', { cache: 'no-cache' }).then(r => r.json()).then(mods => {
-    const ul = document.getElementById('modules');
-    ul.replaceChildren(...mods.map(m => {
-      const li = document.createElement('li');
-      const a = document.createElement('a');
-      a.href = m.docs.code_url; a.textContent = m.name;
-      li.append(a, ` ${m.versions.map(v => v.tag).join(', ')} — ${m.description.en}`);
-      return li;
-    }));
-  }).catch(() => { document.getElementById('modules').innerHTML = ''; });
-</script>
+  <h1>jmartens NS8 Modules</h1>
+  <p>
+    A NethServer 8 software repository. To use it, open the cluster admin UI,
+    go to <strong>Settings &rarr; Software repositories &rarr; Add repository</strong>, and enter:
+  </p>
+  <pre><code>https://nethserver.snetram.nl</code></pre>
+
+  <h2>Available Modules</h2>
+  <ul id="modules">
+    <li>Loading module list&hellip;</li>
+  </ul>
+
+  <footer>
+    Source: <a href="https://github.com">https://github.com</a>
+  </footer>
+
+  <script>
+    fetch('repodata.json')
+      .then(function (r) { return r.json(); })
+      .then(function (mods) {
+        var ul = document.getElementById('modules');
+        ul.innerHTML = '';
+        if (!mods.length) {
+          ul.innerHTML = '<li>No modules indexed yet.</li>';
+          return;
+        }
+        mods.forEach(function (m) {
+          var li = document.createElement('li');
+          var title = document.createElement('strong');
+          var codeUrl = (m.docs && m.docs.code_url) || ('https://github.com' + m.id);
+          var a = document.createElement('a');
+          a.href = codeUrl;
+          a.textContent = m.name || m.id;
+          title.appendChild(a);
+          li.appendChild(title);
+
+          if (m.versions && m.versions.length) {
+            var v = m.versions[0];
+            var badge = document.createElement('span');
+            badge.className = 'badge' + (v.testing ? ' badge-testing' : '');
+            badge.textContent = v.tag + (v.testing ? ' (testing)' : '');
+            li.appendChild(badge);
+          }
+
+          var desc = (m.description && m.description.en) || '';
+          if (desc) {
+            var span = document.createElement('span');
+            span.textContent = ' — ' + desc;
+            li.appendChild(span);
+          }
+          ul.appendChild(li);
+        });
+      })
+      .catch(function () {
+        document.getElementById('modules').innerHTML = '<li>Unable to load <code>repodata.json</code>.</li>';
+      });
+  </script>
 </body>
 </html>
