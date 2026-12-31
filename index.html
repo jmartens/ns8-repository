@@ -99,7 +99,7 @@
     A NethServer 8 software repository. To use it, open the cluster admin UI,
     go to <strong>Settings &rarr; Software repositories &rarr; Add repository</strong>, and enter:
   </p>
-  <pre><code>https://snetram.nl</code></pre>
+  <pre><code id="repo-url">https://nethserver.snetram.nl</code></pre>
 
   <h2>Available Modules</h2>
   <ul id="modules">
@@ -115,39 +115,35 @@
       var repo = '__GITHUB_REPOSITORY__';
       if (repo.indexOf('__') === 0) {
         var host = location.hostname;
-        var pathParts = location.pathname.split('/').filter(Boolean);
-        if (host.endsWith('.github.io') && pathParts.length > 0) {
-          repo = host.replace(/\.github\.io$/, '') + '/' + pathParts[0];
-        } else {
-          repo = 'jmartens/ns8-repository';
-        }
+        var parts = location.pathname.split('/').filter(Boolean);
+        repo = (host.endsWith('.github.io') && parts.length)
+          ? host.replace(/\.github\.io$/, '') + '/' + parts[0]
+          : 'jmartens/ns8-repository';
       }
       var el = document.getElementById('repo-source');
-      if (el) {
-        el.href = 'https://github.com/' + repo;
-        el.textContent = 'https://github.com/' + repo;
+      if (el) { el.href = el.textContent = 'https://github.com' + repo; }
+    
+      var urlEl = document.getElementById('repo-url');
+      if (urlEl && location.origin && location.origin !== 'null' && !location.hostname.endsWith('.github.io')) {
+        urlEl.textContent = location.origin;
       }
     })();
-
+    
     fetch('repodata.json')
-      .then(function (r) { return r.json(); })
-      .then(function (mods) {
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (data) {
+        var mods = Array.isArray(data) ? data : (data.modules || []);
         var ul = document.getElementById('modules');
         ul.innerHTML = '';
-        if (!mods.length) {
-          ul.innerHTML = '<li>No modules indexed yet.</li>';
-          return;
-        }
+        if (!mods.length) { ul.innerHTML = '<li>No modules indexed yet.</li>'; return; }
         mods.forEach(function (m) {
           var li = document.createElement('li');
-          var title = document.createElement('strong');
-          var codeUrl = (m.docs && m.docs.code_url) || ('https://github.com/' + m.id);
           var a = document.createElement('a');
-          a.href = codeUrl;
+          a.href = (m.docs && m.docs.code_url) || ('https://github.com' + m.id);
           a.textContent = m.name || m.id;
-          title.appendChild(a);
-          li.appendChild(title);
-
+          var strong = document.createElement('strong');
+          strong.appendChild(a);
+          li.appendChild(strong);
           if (m.versions && m.versions.length) {
             var v = m.versions[0];
             var badge = document.createElement('span');
@@ -155,7 +151,6 @@
             badge.textContent = v.tag + (v.testing ? ' (testing)' : '');
             li.appendChild(badge);
           }
-
           var desc = (m.description && m.description.en) || '';
           if (desc) {
             var span = document.createElement('span');
@@ -165,8 +160,9 @@
           ul.appendChild(li);
         });
       })
-      .catch(function () {
-        document.getElementById('modules').innerHTML = '<li>Unable to load <code>repodata.json</code>.</li>';
+      .catch(function (err) {
+        document.getElementById('modules').innerHTML =
+          '<li>Unable to load <code>repodata.json</code> (' + err.message + ').</li>';
       });
   </script>
 </body>
