@@ -40,7 +40,7 @@ jobs:
       - name: Build repository metadata
         env:
           REPOMD_OWNER: jmartens
-          REPOMD_BRANCH: feature/expose-timer-logs
+          REPOMD_BRANCH: feature/screenshots
         run: python3 createrepo.py
 
       - name: Assemble site

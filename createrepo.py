@@ -148,6 +148,7 @@ for entry_path in sorted(glob.glob(path + '/*')): # do not match .git and simila
             if is_pngfile(os.path.join(screenshot_dirs, name)):
                 metadata["screenshots"].append(os.path.join("screenshots", name))
 
+    metadata["source"] = metadata["source"].replace("ghcr.io//", "ghcr.io/")
     print("Inspect " + metadata["source"], file=sys.stderr)
     metadata["versions"] = []
     # Parse the image info from remote registry to retrieve tags
