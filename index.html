@@ -107,10 +107,28 @@
   </ul>
 
   <footer>
-    Source: <a href="https://github.com">https://github.com</a>
+    Source: <a id="repo-source" href="https://github.com/">https://github.com/</a>
   </footer>
 
   <script>
+    (function () {
+      var repo = '__GITHUB_REPOSITORY__';
+      if (repo.indexOf('__') === 0) {
+        var host = location.hostname;
+        var pathParts = location.pathname.split('/').filter(Boolean);
+        if (host.endsWith('.github.io') && pathParts.length > 0) {
+          repo = host.replace(/\.github\.io$/, '') + '/' + pathParts[0];
+        } else {
+          repo = 'jmartens/ns8-repository';
+        }
+      }
+      var el = document.getElementById('repo-source');
+      if (el) {
+        el.href = 'https://github.com/' + repo;
+        el.textContent = 'https://github.com/' + repo;
+      }
+    })();
+
     fetch('repodata.json')
       .then(function (r) { return r.json(); })
       .then(function (mods) {
@@ -123,7 +141,7 @@
         mods.forEach(function (m) {
           var li = document.createElement('li');
           var title = document.createElement('strong');
-          var codeUrl = (m.docs && m.docs.code_url) || ('https://github.com' + m.id);
+          var codeUrl = (m.docs && m.docs.code_url) || ('https://github.com/' + m.id);
           var a = document.createElement('a');
           a.href = codeUrl;
           a.textContent = m.name || m.id;
